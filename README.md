@@ -30,16 +30,18 @@
 
 ## 📂 Портфолио
 
+
 | Раздел | Содержание |
 |---|---|
-| Checklists | Чек-листы |
-| Test Cases | Тест-кейсы |
-| Bug Reports | Баг-репорты |
-| API Testing | Тестирование API |
-| SQL | SQL-запросы |
-| Web Testing | Практические проекты |
-| Python Automation | Автоматизация тестирования |
-| AI QA | Применение AI в тестировании |
+| [Checklists](01-checklists/) | Чек-листы |
+| [Test Cases](02-test-cases/) | Тест-кейсы |
+| [Bug Reports](03-bug-reports/) | Баг-репорты |
+| [API Testing](04-api-testing/) | Тестирование API |
+| [SQL](05-sql/) | SQL-запросы |
+| [Web Testing](06-web-testing/) | Практические проекты |
+| [Python Automation](07-python-automation/) | Автоматизация тестирования |
+| [AI QA](08-ai-qa/) | Применение AI в тестировании |
+
 
 ## 🎯 Профессиональные цели
 
