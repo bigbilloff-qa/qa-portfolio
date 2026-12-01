@@ -1,0 +1,277 @@
+
+{
+  "info": {
+    "name": "AdTech Platform — API Testing",
+    "description": "Demonstration QA project. Functional, negative and business logic validation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api/v1"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "campaign_id",
+      "value": "1001"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "01 — Auth Service",
+      "item": [
+        {
+          "name": "Login — Valid Credentials",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"client@example.com\",\"password\":\"TestPassword123\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Access token exists', function () {",
+                  "    pm.expect(data.access_token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "if (pm.response.code === 200 && data.access_token) {",
+                  "    pm.collectionVariables.set('access_token', data.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 — Budget Service",
+      "item": [
+        {
+          "name": "Get Campaign Budget",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/campaigns/{{campaign_id}}/budget"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Currency is RUB', function () {",
+                  "    pm.expect(data.currency).to.eql('RUB');",
+                  "});",
+                  "pm.test('Budget is non-negative', function () {",
+                  "    pm.expect(data.amount_minor).to.be.a('number');",
+                  "    pm.expect(data.amount_minor).to.be.at.least(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Budget — Valid Amount",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/campaigns/{{campaign_id}}/budget",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":\"750.01\",\"currency\":\"RUB\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Budget amount is correct', function () {",
+                  "    pm.expect(data.amount).to.eql('750.01');",
+                  "});",
+                  "pm.test('Business: no financial precision loss', function () {",
+                  "    pm.expect(data.amount_minor).to.eql(75001);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Budget — Negative Amount",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/campaigns/{{campaign_id}}/budget",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":\"-0.01\",\"currency\":\"RUB\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Negative amount is rejected', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Budget — Invalid Precision",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/campaigns/{{campaign_id}}/budget",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":\"0.001\",\"currency\":\"RUB\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid precision is rejected', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Budget — Floating Point Precision",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/campaigns/{{campaign_id}}/budget",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":\"0.29\",\"currency\":\"RUB\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Business: 0.29 RUB equals 29 kopecks', function () {",
+                  "    pm.expect(data.amount_minor).to.eql(29);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 — Billing Service",
+      "item": [
+        {
+          "name": "Get Account Balance",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/billing/balance"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Business: available balance is valid and non-negative', function () {",
+                  "    pm.expect(data.available_balance).to.match(/^\\d+\\.\\d{2}$/);",
+                  "    pm.expect(Number(data.available_balance)).to.be.at.least(0);",
+                  "});",
+                  "pm.test('Business: reserved balance is valid and non-negative', function () {",
+                  "    pm.expect(data.reserved_balance).to.match(/^\\d+\\.\\d{2}$/);",
+                  "    pm.expect(Number(data.reserved_balance)).to.be.at.least(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
